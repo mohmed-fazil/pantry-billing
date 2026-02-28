@@ -1,0 +1,268 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ios-blue: #007AFF;
+  --color-ios-green: #34C759;
+  --color-ios-indigo: #5856D6;
+  --color-ios-orange: #FF9500;
+  --color-ios-pink: #FF2D55;
+  --color-ios-purple: #AF52DE;
+  --color-ios-red: #FF3B30;
+  --color-ios-teal: #5AC8FA;
+  --color-ios-yellow: #FFCC00;
+
+  --color-ios-gray-100: #8E8E93;
+  --color-ios-gray-200: #AEAEB2;
+  --color-ios-gray-300: #C7C7CC;
+  --color-ios-gray-400: #D1D1D6;
+  --color-ios-gray-500: #E5E5EA;
+  --color-ios-gray-600: #F2F2F7;
+
+  --color-ios-darkgray-100: #8E8E93;
+  --color-ios-darkgray-200: #636366;
+  --color-ios-darkgray-300: #48484A;
+  --color-ios-darkgray-400: #3A3A3C;
+  --color-ios-darkgray-500: #2C2C2E;
+  --color-ios-darkgray-600: #1C1C1E;
+
+  --color-ios-bg: #F2F2F7;
+  --color-ios-darkbg: #000000;
+  --color-ios-card: #FFFFFF;
+  --color-ios-darkcard: #1C1C1E;
+  --color-ios-text: #000000;
+  --color-ios-darktext: #FFFFFF;
+
+  --font-family-sans: 'Inter', 'system-ui', '-apple-system', 'sans-serif';
+
+  --shadow-ios: 0 4px 24px rgba(0, 0, 0, 0.06);
+  --shadow-ios-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+body {
+  background-color: var(--bg-color, var(--color-ios-bg));
+  color: var(--text-color, var(--color-ios-text));
+  font-family: var(--font-family-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+}
+
+@media (prefers-color-scheme: dark) {
+  body {
+    background-color: var(--color-ios-darkbg);
+    color: var(--color-ios-darktext);
+  }
+}
+
+/* Custom Component Classes using @apply (Tailwind v4 standard) */
+
+.ios-container {
+  max-width: 64rem;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1rem;
+  padding-right: 1rem;
+  padding-top: 2rem;
+  padding-bottom: 2rem;
+}
+
+@media (min-width: 640px) {
+  .ios-container {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .ios-container {
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
+}
+
+.ios-card {
+  background-color: var(--color-ios-card);
+  border-radius: 1rem;
+  box-shadow: var(--shadow-ios);
+  overflow: hidden;
+  border: 1px solid transparent;
+  transition-property: all;
+  transition-duration: 200ms;
+}
+
+@media (prefers-color-scheme: dark) {
+  .ios-card {
+    background-color: var(--color-ios-darkcard);
+    border-color: var(--color-ios-darkgray-500);
+  }
+}
+
+.ios-section-title {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+  letter-spacing: -0.025em;
+  color: var(--color-ios-text);
+}
+
+@media (prefers-color-scheme: dark) {
+  .ios-section-title {
+    color: var(--color-ios-darktext);
+  }
+}
+
+.ios-input {
+  width: 100%;
+  background-color: var(--color-ios-gray-600);
+  border-radius: 0.75rem;
+  padding-left: 1rem;
+  padding-right: 1rem;
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+  transition-property: box-shadow;
+}
+
+.ios-input::placeholder {
+  color: var(--color-ios-gray-100);
+}
+
+.ios-input:focus {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--color-ios-blue);
+}
+
+@media (prefers-color-scheme: dark) {
+  .ios-input {
+    background-color: var(--color-ios-darkgray-500);
+  }
+
+  .ios-input::placeholder {
+    color: var(--color-ios-darkgray-100);
+  }
+}
+
+.ios-btn {
+  font-weight: 600;
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
+  border-radius: 0.75rem;
+  transition-property: transform;
+  transition-duration: 100ms;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ios-btn:active {
+  transform: scale(0.95);
+}
+
+.ios-btn-primary {
+  background-color: var(--color-ios-blue);
+  color: white;
+}
+
+.ios-btn-primary:hover {
+  background-color: #2563eb;
+}
+
+.ios-btn-secondary {
+  background-color: var(--color-ios-gray-600);
+  color: var(--color-ios-blue);
+}
+
+.ios-btn-secondary:hover {
+  background-color: var(--color-ios-gray-500);
+}
+
+@media (prefers-color-scheme: dark) {
+  .ios-btn-secondary {
+    background-color: var(--color-ios-darkgray-500);
+    color: var(--color-ios-teal);
+  }
+
+  .ios-btn-secondary:hover {
+    background-color: var(--color-ios-darkgray-400);
+  }
+}
+
+.ios-btn-danger {
+  background-color: var(--color-ios-red);
+  color: white;
+}
+
+.ios-btn-danger:hover {
+  background-color: #dc2626;
+}
+
+/* Base table classes using @apply for simplicity since Tailwind processes standard tags better */
+.ios-table-container {
+  background-color: white;
+  border-radius: 1rem;
+  overflow: hidden;
+  box-shadow: var(--shadow-ios);
+}
+
+@media (prefers-color-scheme: dark) {
+  .ios-table-container {
+    background-color: var(--color-ios-darkcard);
+  }
+}
+
+.ios-table {
+  width: 100%;
+  text-align: left;
+  border-collapse: collapse;
+}
+
+.ios-table th {
+  padding-left: 1rem;
+  padding-right: 1rem;
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-ios-gray-100);
+  border-bottom-width: 1px;
+  border-bottom-color: var(--color-ios-gray-500);
+  background-color: var(--color-ios-gray-600);
+}
+
+@media (prefers-color-scheme: dark) {
+  .ios-table th {
+    color: var(--color-ios-darkgray-100);
+    border-bottom-color: var(--color-ios-darkgray-500);
+    background-color: var(--color-ios-darkgray-600);
+  }
+}
+
+.ios-table td {
+  padding-left: 1rem;
+  padding-right: 1rem;
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-ios-text);
+  border-bottom-width: 1px;
+  border-bottom-color: var(--color-ios-gray-600);
+}
+
+.ios-table td:last-child {
+  border-bottom-width: 0;
+}
+
+@media (prefers-color-scheme: dark) {
+  .ios-table td {
+    color: var(--color-ios-darktext);
+    border-bottom-color: var(--color-ios-darkgray-500);
+  }
+}
