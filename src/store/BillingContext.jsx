@@ -44,6 +44,10 @@ export const BillingProvider = ({ children }) => {
         setPantryItems(pantryItems.filter(item => item.id !== id));
     };
 
+    const updatePantryItem = (updatedItem) => {
+        setPantryItems(pantryItems.map(item => item.id === updatedItem.id ? updatedItem : item));
+    };
+
     const addOrder = (order) => {
         setPastOrders([...pastOrders, { ...order, id: Date.now().toString(), timestamp: new Date().toISOString() }]);
     };
@@ -53,6 +57,7 @@ export const BillingProvider = ({ children }) => {
             pantryItems,
             addPantryItem,
             removePantryItem,
+            updatePantryItem,
             pastOrders,
             addOrder
         }}>

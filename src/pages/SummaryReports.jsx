@@ -1,9 +1,23 @@
-import React, { useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useBilling } from '../store/BillingContext';
-import { BarChart3, TrendingUp, Package, CalendarDays } from 'lucide-react';
+import { BarChart3, TrendingUp, Package, CalendarDays, Search, Receipt as ReceiptIcon } from 'lucide-react';
+import Receipt from '../components/Receipt';
 
 const SummaryReports = () => {
     const { pastOrders } = useBilling();
+    const [searchTerm, setSearchTerm] = useState('');
+    const [selectedOrder, setSelectedOrder] = useState(null);
+
+    const filteredOrders = useMemo(() => {
+        let orders = [...pastOrders].reverse();
+        if (!searchTerm) return orders;
+        
+        const term = searchTerm.toLowerCase();
+        return orders.filter(order => 
+            order.id.toLowerCase().includes(term) || 
+            order.items.some(item => item.name.toLowerCase().includes(term))
+        );
+    }, [pastOrders, searchTerm]);
 
     const stats = useMemo(() => {
         let totalSales = 0;
@@ -76,15 +90,28 @@ const SummaryReports = () => {
 
             {/* Orders Table */}
             <div className="ios-card">
-                <div className="p-6 border-b border-ios-gray-600 dark:border-ios-darkgray-500 bg-ios-card dark:bg-ios-darkcard">
+                <div className="p-6 border-b border-ios-gray-600 dark:border-ios-darkgray-500 bg-ios-card dark:bg-ios-darkcard flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <h2 className="text-xl font-semibold text-ios-text dark:text-ios-darktext">Recent Orders</h2>
+                    
+                    <div className="relative">
+                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <Search size={16} className="text-ios-gray-200" />
+                        </div>
+                        <input
+                            type="text"
+                            placeholder="Search by ID or Item..."
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                            className="ios-input pl-10 py-2 text-sm w-full md:w-64"
+                        />
+                    </div>
                 </div>
                 <div className="overflow-x-auto">
-                    {pastOrders.length === 0 ? (
+                    {filteredOrders.length === 0 ? (
                         <div className="p-12 text-center text-ios-gray-200">
                             <CalendarDays className="mx-auto mb-4 opacity-30" size={48} />
-                            <p className="text-lg">No past orders found.</p>
-                            <p className="text-sm mt-1">Orders will appear here once placed from the Make Bill page.</p>
+                            <p className="text-lg">No orders found.</p>
+                            <p className="text-sm mt-1">Try adjusting your search or placing an order.</p>
                         </div>
                     ) : (
                         <table className="ios-table min-w-[800px]">
@@ -100,13 +127,13 @@ const SummaryReports = () => {
                                 </tr>
                             </thead>
                             <tbody>
-                                {[...pastOrders].reverse().map(order => {
-                                    const date = new Date(order.time);
+                                {filteredOrders.map(order => {
+                                    const date = new Date(order.time || order.timestamp);
                                     const formattedDate = date.toLocaleDateString();
                                     const formattedTime = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
                                     return (
-                                        <tr key={order.id} className="hover:bg-ios-gray-600/50 dark:hover:bg-ios-darkgray-400/50 transition-colors">
+                                        <tr key={order.id} className="hover:bg-ios-gray-600/50 dark:hover:bg-ios-darkgray-400/50 transition-colors group">
                                             <td className="text-xs font-mono text-ios-gray-200">#{order.id.slice(-6)}</td>
                                             <td>
                                                 <div className="font-semibold">{formattedDate}</div>
@@ -130,13 +157,24 @@ const SummaryReports = () => {
                                             <td className="text-ios-green">
                                                 {order.totals.totalDiscount > 0 ? `-₹${order.totals.totalDiscount.toFixed(2)}` : '-'}
                                             </td>
-                                            <td className="text-ios-gray-200 text-xs">
+                                            <td className="text-ios-gray-200 text-[10px]">
                                                 GST: ₹{order.totals.taxAmount.toFixed(2)}<br />
                                                 Svc: ₹{order.totals.serviceCharge.toFixed(2)}
                                                 {order.totals.lateFee > 0 && <><br /><span className="text-ios-orange">Late: ₹{order.totals.lateFee.toFixed(2)}</span></>}
                                             </td>
-                                            <td className="text-right font-bold text-ios-blue">
-                                                ₹{order.totals.grandTotal.toFixed(2)}
+                                            <td className="text-right">
+                                                <div className="flex items-center justify-end space-x-3">
+                                                    <div className="text-right">
+                                                        <div className="font-bold text-ios-blue text-base">₹{order.totals.grandTotal.toFixed(2)}</div>
+                                                    </div>
+                                                    <button 
+                                                        onClick={() => setSelectedOrder(order)}
+                                                        className="p-2 bg-ios-blue/10 text-ios-blue rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+                                                        title="View Receipt"
+                                                    >
+                                                        <ReceiptIcon size={16} />
+                                                    </button>
+                                                </div>
                                             </td>
                                         </tr>
                                     );
@@ -146,6 +184,11 @@ const SummaryReports = () => {
                     )}
                 </div>
             </div>
+
+            {/* Receipt Modal */}
+            {selectedOrder && (
+                <Receipt order={selectedOrder} onClose={() => setSelectedOrder(null)} />
+            )}
         </div>
     );
 };

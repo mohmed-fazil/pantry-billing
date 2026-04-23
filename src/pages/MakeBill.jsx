@@ -1,13 +1,16 @@
 import React, { useState, useMemo } from 'react';
 import { useBilling } from '../store/BillingContext';
 import { calculateBill } from '../utils/billingCalculator';
-import { ShoppingCart, Plus, Minus, FileText, Clock, Trash2, CheckCircle2 } from 'lucide-react';
+import { ShoppingCart, Plus, Minus, FileText, Clock, Trash2, CheckCircle2, Receipt as ReceiptIcon } from 'lucide-react';
+import Receipt from '../components/Receipt';
 
 const MakeBill = () => {
     const { pantryItems, addOrder } = useBilling();
     const [cart, setCart] = useState([]);
     const [orderPlaced, setOrderPlaced] = useState(false);
     const [isLateOrder, setIsLateOrder] = useState(false); // For testing manually if after 6 PM
+    const [lastOrder, setLastOrder] = useState(null);
+    const [showReceipt, setShowReceipt] = useState(false);
 
     const handleQuantityChange = (itemId, delta) => {
         setCart(prevCart => {
@@ -43,7 +46,7 @@ const MakeBill = () => {
     const handlePlaceOrder = () => {
         if (cart.length === 0) return;
 
-        addOrder({
+        const newOrder = {
             items: billDetails.processedItems,
             totals: {
                 subtotal: billDetails.subtotal,
@@ -54,7 +57,10 @@ const MakeBill = () => {
                 grandTotal: billDetails.grandTotal
             },
             time: currentOrderTime.toISOString()
-        });
+        };
+
+        addOrder(newOrder);
+        setLastOrder({ ...newOrder, id: Date.now().toString() });
 
         setOrderPlaced(true);
         setCart([]);
@@ -270,6 +276,22 @@ const MakeBill = () => {
                 </div>
 
             </div>
+
+            {/* Receipt Modal */}
+            {showReceipt && lastOrder && (
+                <Receipt order={lastOrder} onClose={() => setShowReceipt(false)} />
+            )}
+
+            {/* Floating Receipt Button if last order exists */}
+            {lastOrder && !orderPlaced && (
+                <button
+                    onClick={() => setShowReceipt(true)}
+                    className="fixed bottom-8 right-8 w-14 h-14 bg-ios-blue text-white rounded-full shadow-2xl flex items-center justify-center hover:scale-110 transition-transform z-40"
+                    title="View Last Receipt"
+                >
+                    <ReceiptIcon size={24} />
+                </button>
+            )}
         </div>
     );
 };

@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { useBilling } from '../store/BillingContext';
-import { Plus, Trash2, Tag, Percent, ArrowDownUp } from 'lucide-react';
+import { Plus, Trash2, Tag, Percent, ArrowDownUp, Edit2, X } from 'lucide-react';
 
 const PantryConfig = () => {
-    const { pantryItems, addPantryItem, removePantryItem } = useBilling();
+    const { pantryItems, addPantryItem, removePantryItem, updatePantryItem } = useBilling();
+    const [editingId, setEditingId] = useState(null);
     const [formData, setFormData] = useState({
         name: '',
         price: '',
@@ -24,14 +25,39 @@ const PantryConfig = () => {
         e.preventDefault();
         if (!formData.name || !formData.price) return;
 
-        addPantryItem({
+        const itemData = {
             name: formData.name,
             price: parseFloat(formData.price),
             bulkThreshold: parseInt(formData.bulkThreshold) || 0,
             bulkDiscountPercent: parseFloat(formData.bulkDiscountPercent) || 0,
             isTaxable: formData.isTaxable
-        });
+        };
 
+        if (editingId) {
+            updatePantryItem({ ...itemData, id: editingId });
+            setEditingId(null);
+        } else {
+            addPantryItem(itemData);
+        }
+
+        setFormData({
+            name: '', price: '', bulkThreshold: '', bulkDiscountPercent: '', isTaxable: true
+        });
+    };
+
+    const handleEdit = (item) => {
+        setEditingId(item.id);
+        setFormData({
+            name: item.name,
+            price: item.price.toString(),
+            bulkThreshold: item.bulkThreshold.toString(),
+            bulkDiscountPercent: item.bulkDiscountPercent.toString(),
+            isTaxable: item.isTaxable
+        });
+    };
+
+    const cancelEdit = () => {
+        setEditingId(null);
         setFormData({
             name: '', price: '', bulkThreshold: '', bulkDiscountPercent: '', isTaxable: true
         });
@@ -44,10 +70,25 @@ const PantryConfig = () => {
 
                 {/* Left Side: Add Item Form */}
                 <div className="lg:w-1/3">
-                    <div className="ios-card p-6 sticky top-6">
-                        <h2 className="text-xl font-semibold mb-6 flex items-center text-ios-text dark:text-ios-darktext">
-                            <Plus className="mr-2 text-ios-blue" size={20} /> Add New Item
-                        </h2>
+                    <div className={`ios-card p-6 sticky top-6 ${editingId ? 'ring-2 ring-ios-blue ring-offset-4 dark:ring-offset-ios-darkcard' : ''}`}>
+                        <div className="flex justify-between items-center mb-6">
+                            <h2 className="text-xl font-semibold flex items-center text-ios-text dark:text-ios-darktext">
+                                {editingId ? (
+                                    <>
+                                        <Edit2 className="mr-2 text-ios-blue" size={20} /> Edit Item
+                                    </>
+                                ) : (
+                                    <>
+                                        <Plus className="mr-2 text-ios-blue" size={20} /> Add New Item
+                                    </>
+                                )}
+                            </h2>
+                            {editingId && (
+                                <button onClick={cancelEdit} className="text-ios-gray-200 hover:text-ios-red transition-colors">
+                                    <X size={20} />
+                                </button>
+                            )}
+                        </div>
 
                         <form onSubmit={handleSubmit} className="space-y-4">
                             <div>
@@ -136,9 +177,14 @@ const PantryConfig = () => {
                                 </label>
                             </div>
 
-                            <button type="submit" className="ios-btn-primary w-full mt-6">
-                                Save Item
+                            <button type="submit" className={`w-full mt-6 ${editingId ? 'ios-btn-blue' : 'ios-btn-primary'}`}>
+                                {editingId ? 'Update Item' : 'Save Item'}
                             </button>
+                            {editingId && (
+                                <button type="button" onClick={cancelEdit} className="w-full mt-2 text-sm text-ios-gray-200 hover:text-ios-text transition-colors">
+                                    Cancel Editing
+                                </button>
+                            )}
                         </form>
                     </div>
                 </div>
@@ -194,13 +240,22 @@ const PantryConfig = () => {
                                                     )}
                                                 </td>
                                                 <td className="text-right">
-                                                    <button
-                                                        onClick={() => removePantryItem(item.id)}
-                                                        className="p-2 text-ios-red hover:bg-ios-red/10 rounded-lg transition-colors"
-                                                        title="Delete Item"
-                                                    >
-                                                        <Trash2 size={18} />
-                                                    </button>
+                                                    <div className="flex justify-end space-x-1">
+                                                        <button
+                                                            onClick={() => handleEdit(item)}
+                                                            className="p-2 text-ios-blue hover:bg-ios-blue/10 rounded-lg transition-colors"
+                                                            title="Edit Item"
+                                                        >
+                                                            <Edit2 size={18} />
+                                                        </button>
+                                                        <button
+                                                            onClick={() => removePantryItem(item.id)}
+                                                            className="p-2 text-ios-red hover:bg-ios-red/10 rounded-lg transition-colors"
+                                                            title="Delete Item"
+                                                        >
+                                                            <Trash2 size={18} />
+                                                        </button>
+                                                    </div>
                                                 </td>
                                             </tr>
                                         ))}
